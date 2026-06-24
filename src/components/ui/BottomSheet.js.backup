@@ -1,0 +1,208 @@
+import React, {
+  useMemo,
+  useCallback,
+  forwardRef,
+  useRef,
+  useEffect,
+} from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import {
+  BottomSheetModal,
+  BottomSheetBackdrop,
+  BottomSheetView,
+} from '@gorhom/bottom-sheet';
+import { colors, typography, spacing, borderRadius, wp } from '../../theme';
+import Button, { BUTTON_VARIANTS } from './Button';
+
+/**
+ * Modern Bottom Sheet component using @gorhom/bottom-sheet
+ * Replaces the old manual Modal-based implementation
+ */
+const CustomBottomSheet = forwardRef(
+  (
+    {
+      visible,
+      onClose,
+      children,
+      height, // can be a percentage "50%" or a number
+      snapPoints: customSnapPoints,
+      showHeader = true,
+      headerTitle = '',
+      showCloseButton = true,
+      enablePanDownToClose = true,
+      headerVariant = 'default', // 'default' | 'centered' | 'with-back'
+      enableDrag = true,
+    },
+    ref,
+  ) => {
+    const internalRef = useRef(null);
+    const bottomSheetRef = ref || internalRef;
+
+    // Handle dynamic snap points
+    const isDynamic = !(height || customSnapPoints);
+    const snapPoints = useMemo(() => {
+      if (customSnapPoints) {
+        return customSnapPoints;
+      }
+      if (height) {
+        return [height];
+      }
+      return ['70%'];
+    }, [customSnapPoints, height]);
+
+    // Sync with visible prop
+    useEffect(() => {
+      console.log('[BottomSheet] visible changed:', visible);
+      if (visible) {
+        try {
+          bottomSheetRef.current?.present();
+          console.log('[BottomSheet] present() called');
+        } catch (error) {
+          console.error('[BottomSheet] Error presenting:', error);
+        }
+      } else {
+        try {
+          bottomSheetRef.current?.dismiss();
+          console.log('[BottomSheet] dismiss() called');
+        } catch (error) {
+          console.error('[BottomSheet] Error dismissing:', error);
+        }
+      }
+    }, [visible]);
+
+    const handleSheetChanges = useCallback(
+      index => {
+        if (index === -1) {
+          onClose();
+        }
+      },
+      [onClose],
+    );
+
+    const renderBackdrop = useCallback(
+      props => (
+        <BottomSheetBackdrop
+          {...props}
+          opacity={0.5}
+          appearsOnIndex={0}
+          disappearsOnIndex={-1}
+          pressBehavior="close"
+        />
+      ),
+      [],
+    );
+
+    return (
+        <BottomSheetModal
+          ref={bottomSheetRef}
+          snapPoints={snapPoints}
+          index={-1}
+          enableDynamicSizing={false}
+          onChange={handleSheetChanges}
+          enablePanDownToClose={enableDrag ? enablePanDownToClose : false}
+          enableOverDrag={enableDrag}
+          enableHandlePanningGesture={enableDrag}
+          enableContentPanningGesture={enableDrag}
+          backdropComponent={renderBackdrop}
+          backgroundStyle={styles.background}
+          handleIndicatorStyle={styles.indicator}
+          // Performance optimizations
+          keyboardBehavior="interactive"
+          keyboardBlurBehavior="restore"
+          android_ripple={null}
+        >
+          <BottomSheetView style={styles.container}>
+            {/* Header */}
+            {showHeader && (
+              <View
+                style={[
+                  styles.header,
+                  headerVariant === 'centered' && styles.headerCentered,
+                  headerVariant === 'with-back' && styles.headerWithBack,
+                ]}
+              >
+                {headerVariant === 'with-back' && (
+                  <Button
+                    variant={BUTTON_VARIANTS.ICON}
+                    title="←"
+                    onPress={onClose}
+                    size="small"
+                    textStyle={styles.closeButtonText}
+                  />
+                )}
+                {headerVariant === 'default' && showCloseButton && (
+                  <View style={styles.headerSpacer} />
+                )}
+                <Text style={styles.headerTitle}>{headerTitle}</Text>
+                {(headerVariant === 'default' ||
+                  headerVariant === 'centered') &&
+                  showCloseButton && (
+                    <Button
+                      variant={BUTTON_VARIANTS.ICON}
+                      title="✕"
+                      onPress={onClose}
+                      size="small"
+                      textStyle={styles.closeButtonText}
+                    />
+                  )}
+                {headerVariant === 'with-back' && (
+                  <View style={styles.headerSpacer} />
+                )}
+              </View>
+            )}
+
+            {/* Content */}
+            <View style={styles.content}>{children}</View>
+          </BottomSheetView>
+        </BottomSheetModal>
+      );
+    },
+);
+
+const styles = StyleSheet.create({
+  background: {
+    backgroundColor: colors.bgCream,
+    borderTopLeftRadius: borderRadius(40),
+    borderTopRightRadius: borderRadius(40),
+    zIndex: 9999,
+  },
+  indicator: {
+    backgroundColor: colors.black,
+    width: wp(60),
+  },
+  container: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing(24),
+    paddingTop: spacing(14),
+    paddingBottom: spacing(10),
+  },
+  headerCentered: {
+    justifyContent: 'center',
+  },
+  headerWithBack: {
+    justifyContent: 'space-between',
+  },
+  headerTitle: {
+    flex: 1,
+    ...typography.h4,
+    color: colors.black,
+    textAlign: 'center',
+  },
+  headerSpacer: {
+    width: spacing(24),
+  },
+  closeButtonText: {
+    ...typography.body,
+    color: colors.black,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: spacing(24),
+  },
+});
+
+export default CustomBottomSheet;

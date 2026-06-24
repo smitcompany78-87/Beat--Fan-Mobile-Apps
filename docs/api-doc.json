@@ -1,0 +1,79 @@
+{
+  "info": {
+    "title": "Beat-Fan API (Draft)",
+    "version": "1.0.0",
+    "notes": "Request/response shapes are proposed examples — confirm with backend."
+  },
+  "endpoints": [
+    { "id": 1, "group": "Auth", "name": "register", "method": "POST", "path": "/api/register", "auth": false, "request": { "name": "string", "phone": "string", "email?": "string", "password": "string", "role?": "string" }, "response": { "success": true, "user": { "id": "number", "name": "string", "phone": "string" }, "token?": "string" } },
+    { "id": 2, "group": "Auth", "name": "sendOtp", "method": "POST", "path": "/api/send-otp", "auth": false, "request": { "phone": "string", "type": "string" }, "response": { "success": true, "message": "string" } },
+    { "id": 3, "group": "Auth", "name": "verifyOtp", "method": "POST", "path": "/api/verify-otp", "auth": false, "request": { "phone": "string", "token": "string" }, "response": { "success": true, "verified": true, "token?": "string" } },
+    { "id": 4, "group": "Auth", "name": "login", "method": "POST", "path": "/api/login", "auth": false, "request": { "phone?": "string", "email?": "string", "password?": "string", "otp?": "string" }, "response": { "success": true, "token": "string", "user": { "id": "number", "name": "string" } } },
+    { "id": 5, "group": "Auth", "name": "logout", "method": "POST", "path": "/api/logout", "auth": true, "request": {}, "response": { "success": true, "message": "string" } },
+    { "id": 6, "group": "Auth", "name": "changePassword", "method": "POST", "path": "/api/change-password", "auth": true, "request": { "currentPassword": "string", "newPassword": "string" }, "response": { "success": true } },
+    { "id": 7, "group": "Auth", "name": "resetPassword", "method": "POST", "path": "/api/password/reset", "auth": false, "request": { "phone": "string", "token": "string", "newPassword": "string" }, "response": { "success": true } },
+
+    { "id": 8, "group": "Subscription Plan", "name": "getAllPlans", "method": "GET", "path": "/api/subscriptions", "auth": false },
+    { "id": 9, "group": "Subscription Plan", "name": "subscribePlan", "method": "POST", "path": "/api/subscriptions/:planId/subscribe", "auth": true },
+
+    { "id": 10, "group": "Provider", "name": "addOrUpdateDetails", "method": "POST/PUT", "path": "/api/providers[/:id]", "auth": true },
+    { "id": 11, "group": "Provider", "name": "getProviderDetailById", "method": "GET", "path": "/api/providers/:id", "auth": false },
+    { "id": 12, "group": "Provider", "name": "getAllProviders", "method": "GET", "path": "/api/providers", "auth": false },
+
+    { "id": 13, "group": "Provider Services", "name": "addOrUpdateService", "method": "POST/PUT", "path": "/api/services[/:id]", "auth": true },
+    { "id": 14, "group": "Provider Services", "name": "updateProviderServiceStatus", "method": "POST", "path": "/api/services/:id/toggle-status", "auth": true },
+    { "id": 15, "group": "Provider Services", "name": "getProviderServiceById", "method": "GET", "path": "/api/services/:id", "auth": false },
+    { "id": 16, "group": "Provider Services", "name": "deleteProviderServiceById", "method": "DELETE", "path": "/api/services/:id", "auth": true },
+    { "id": 17, "group": "Provider Services", "name": "getAllProviderServices", "method": "GET", "path": "/api/providers/:providerId/services", "auth": false },
+    { "id": 18, "group": "Provider Services", "name": "getAllCategories", "method": "GET", "path": "/api/services/categories", "auth": false },
+
+    { "id": 19, "group": "Customer Services", "name": "getAllProviderServicesCustomer", "method": "GET", "path": "/api/customer/services", "auth": false },
+    { "id": 20, "group": "Customer Services", "name": "toggleFavoriteService", "method": "POST/DELETE", "path": "/api/customer/favorites/services/:serviceId", "auth": true },
+    { "id": 21, "group": "Customer Services", "name": "addServiceRating", "method": "POST", "path": "/api/services/:serviceId/ratings", "auth": true },
+    { "id": 22, "group": "Customer Services", "name": "getProviderServiceByIdCustomer", "method": "GET", "path": "/api/services/:id", "auth": false },
+
+    { "id": 23, "group": "Customer Settings", "name": "getAllFavoriteServices", "method": "GET", "path": "/api/customer/favorites/services", "auth": true },
+
+    { "id": 24, "group": "Customer Ticket", "name": "getUpcomingTicketList", "method": "GET", "path": "/api/customer/tickets/upcoming", "auth": true },
+    { "id": 25, "group": "Customer Ticket", "name": "getEventTickets", "method": "GET", "path": "/api/events/:eventId/tickets", "auth": false },
+    { "id": 26, "group": "Customer Ticket", "name": "downloadTicket", "method": "GET", "path": "/api/tickets/:ticketId/download", "auth": true },
+
+    { "id": 27, "group": "Customer Events", "name": "getEventDetailById", "method": "GET", "path": "/api/events/:id/detail", "auth": false },
+    { "id": 28, "group": "Customer Events", "name": "getAllEvents", "method": "GET", "path": "/api/events", "auth": false },
+    { "id": 29, "group": "Customer Events", "name": "getEventById", "method": "GET", "path": "/api/events/:id", "auth": false },
+    { "id": 30, "group": "Customer Events", "name": "reserveSeats", "method": "POST", "path": "/api/events/:id/reserve", "auth": true },
+    { "id": 31, "group": "Customer Events", "name": "bookSeatsTheatre", "method": "POST", "path": "/api/events/:id/book", "auth": true },
+    { "id": 32, "group": "Customer Events", "name": "bookOpenSeats", "method": "POST", "path": "/api/events/:id/book/open", "auth": true },
+    { "id": 33, "group": "Customer Events", "name": "toggleFavoriteEvent", "method": "POST/DELETE", "path": "/api/customer/favorites/events/:eventId", "auth": true },
+    { "id": 34, "group": "Customer Events", "name": "getAllFavoriteEvents", "method": "GET", "path": "/api/customer/favorites/events", "auth": true },
+    { "id": 35, "group": "Customer Events", "name": "getAllBookingsCustomer", "method": "GET", "path": "/api/customer/bookings", "auth": true },
+
+    { "id": 36, "group": "Customer Search", "name": "search", "method": "GET", "path": "/api/search", "auth": false },
+
+    { "id": 37, "group": "User", "name": "getProfile", "method": "GET", "path": "/api/profile", "auth": true },
+    { "id": 38, "group": "User", "name": "updateProfile", "method": "PUT", "path": "/api/profile", "auth": true },
+    { "id": 39, "group": "User", "name": "updateLang", "method": "PUT", "path": "/api/profile/lang", "auth": true },
+    { "id": 40, "group": "User", "name": "deleteAccount", "method": "DELETE", "path": "/api/profile", "auth": true },
+
+    { "id": 41, "group": "Contact", "name": "createOrUpdateContact", "method": "POST/PUT", "path": "/api/contact", "auth": true },
+    { "id": 42, "group": "Contact", "name": "getContact", "method": "GET", "path": "/api/contact", "auth": true },
+
+    { "id": 43, "group": "Agent Dashboard", "name": "dashboardStats", "method": "GET", "path": "/api/agent/dashboard/stats", "auth": true },
+    { "id": 44, "group": "Agent Dashboard", "name": "recentTicketSales", "method": "GET", "path": "/api/agent/dashboard/recent-sales", "auth": true },
+
+    { "id": 45, "group": "Agent Events", "name": "addEvent", "method": "POST", "path": "/api/agent/events", "auth": true },
+    { "id": 46, "group": "Agent Events", "name": "setupOpenEventLayout", "method": "POST", "path": "/api/agent/events/:id/ticket-types", "auth": true },
+    { "id": 47, "group": "Agent Events", "name": "setupTheatreEventLayout", "method": "POST", "path": "/api/agent/events/:id/layout", "auth": true },
+    { "id": 48, "group": "Agent Events", "name": "getAllEventCategories", "method": "GET", "path": "/api/events/categories", "auth": false },
+    { "id": 49, "group": "Agent Events", "name": "updateEvent", "method": "PUT", "path": "/api/agent/events/:id", "auth": true },
+    { "id": 50, "group": "Agent Events", "name": "getAllEventsAgent", "method": "GET", "path": "/api/agent/events", "auth": true },
+    { "id": 51, "group": "Agent Events", "name": "getEventDetailByIdAgent", "method": "GET", "path": "/api/agent/events/:id/detail", "auth": true },
+    { "id": 52, "group": "Agent Events", "name": "getEventByIdAgent", "method": "GET", "path": "/api/agent/events/:id", "auth": true },
+    { "id": 53, "group": "Agent Events", "name": "deleteEventById", "method": "DELETE", "path": "/api/agent/events/:id", "auth": true },
+
+    { "id": 54, "group": "Agent Bookings & Financials", "name": "getAllBookingsAgent", "method": "GET", "path": "/api/agent/bookings", "auth": true },
+    { "id": 55, "group": "Agent Bookings & Financials", "name": "getAllFinancials", "method": "GET", "path": "/api/agent/financials", "auth": true },
+
+    { "id": 56, "group": "Root", "name": "addSeats", "method": "POST", "path": "/api/events/:id/seats", "auth": true }
+  ]
+}
